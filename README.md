@@ -14,7 +14,10 @@ Kelompok: **King Frydan Kompa Kompa**
 | 108082500003 | Muhammad Farras Ramadhan | (isi) |
 | 108082500004 | Haikal Ammar Waluya | (isi) |
 | 108082500012 | Frydan Yodha Pratama | Ketua kelompok, repositori, README, kode algoritma |
-| 108082530003 | Fatih Abdurrahman Didar | (isi) |
+| 108082530003 | Fatih Abdurrahman Didar | Algoritma pencarian (`linearSearch`, `binarySearchRekursif`) dan pola Strategy (`STRATEGI`) di `src/algoritma.js` |
+
+### Catatan Tugas: Fatih (Algoritma Pencarian & Pola Strategy)
+Pada file `src/algoritma.js`, saya mengimplementasikan dua algoritma pencarian transaksi berdasarkan `transaction_id`, yaitu `linearSearch` (iteratif) dan `binarySearchRekursif` (rekursif), yang sama-sama mengembalikan `{ indeks, langkah }`. `linearSearch` memeriksa elemen secara berurutan dari indeks awal hingga akhir tanpa memerlukan data terurut, dengan kompleksitas *best case* O(1) serta *average* dan *worst case* O(n). `binarySearchRekursif` mensyaratkan data sudah terurut menaik dan membagi ruang pencarian menjadi dua memakai indeks `kiri` dan `kanan` tanpa menyalin array, sehingga mencapai kompleksitas *best case* O(1) serta *average* dan *worst case* O(log n). Kedua algoritma dibungkus menggunakan pola *Strategy* melalui objek global `STRATEGI` (`linear` dan `binary`), agar `ui.js` dan `pengukuran.js` dapat memilih atau mengganti algoritma pencarian secara dinamis tanpa mengubah kode pemanggilnya.
 
 ## 3. Deskripsi Studi Kasus
 Program ini menerima sekumpulan nilai kuis dari satu mata kuliah dalam bentuk array, lalu menghitung **total seluruh nilai** dan **nilai tertinggi** yang diperoleh mahasiswa.
