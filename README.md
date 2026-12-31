@@ -39,41 +39,57 @@ Aplikasi Point-of-Sale (POS) sebuah kedai kopi menyimpan sekitar 149.000 transak
 Memeriksa `transaction_id` dari indeks pertama sampai terakhir dengan perulangan `for` dan berhenti begitu data ditemukan. Tidak memerlukan data terurut.
 
 ```javascript
-function linearSearch(ids, target) {
+function linearSearch(data, target) {
   let langkah = 0;
-  for (let i = 0; i < ids.length; i++) {
-    langkah++;                                   // 1 perbandingan
-    if (ids[i] === target) return { indeks: i, langkah };
+  for (let i = 0; i < data.length; i++) {
+    langkah++;
+    if (data[i] === target) {
+      return { indeks: i, langkah };
+    }
   }
   return { indeks: -1, langkah };
 }
 ```
 
 ### 4.2 Versi Rekursif: Binary Search
-Data harus terurut menaik. Pada setiap langkah, elemen tengah dibandingkan dengan target, lalu separuh data yang tidak mungkin berisi target dibuang. Pembagian memakai indeks `kiri` dan `kanan`, tanpa menyalin array.
+Data harus terurut menaik. Pada setiap langkah, elemen tengah dibandingkan dengan target, lalu separuh data yang tidak mungkin berisi target dibuang. Pembagian memakai indeks `kiri` dan `kanan`, tanpa menyalin array. Jumlah perbandingan (`langkah`) dibawa lewat parameter pada tiap pemanggilan rekursif.
 
-- **Base case 1:** `kiri > kanan`, data tidak ada (kembalikan -1).
-- **Base case 2:** elemen tengah sama dengan target, data ketemu (kembalikan indeks).
+- **Base case 1:** `kiri > kanan`, data tidak ada (kembalikan indeks -1).
+- **Base case 2:** elemen tengah sama dengan target, data ketemu (kembalikan indeks tengah).
 - **Recursive case:** target lebih kecil dari elemen tengah, cari di separuh kiri; jika lebih besar, cari di separuh kanan.
 
 ```javascript
-function binarySearchRekursif(ids, target, kiri, kanan, hitung) {
-  if (kiri > kanan) return -1;                   // base case: tidak ada
+function binarySearchRekursif(data, target, kiri = 0, kanan = data.length - 1, langkah = 0) {
+  if (kiri > kanan) {
+    return { indeks: -1, langkah };
+  }
+
   const tengah = Math.floor((kiri + kanan) / 2);
-  hitung.langkah++;                              // 1 perbandingan
-  if (ids[tengah] === target) return tengah;     // base case: ketemu
-  if (target < ids[tengah]) return binarySearchRekursif(ids, target, kiri, tengah - 1, hitung);
-  return binarySearchRekursif(ids, target, tengah + 1, kanan, hitung);
+  langkah++;
+
+  if (data[tengah] === target) {
+    return { indeks: tengah, langkah };
+  }
+  if (target < data[tengah]) {
+    return binarySearchRekursif(data, target, kiri, tengah - 1, langkah);
+  }
+  return binarySearchRekursif(data, target, tengah + 1, kanan, langkah);
 }
 ```
 
 ### 4.3 Pola Strategy
-Kedua algoritma punya kontrak yang sama, yaitu `cari(ids, target)` yang mengembalikan `{ indeks, langkah }`, dan didaftarkan di objek `STRATEGI`. Kode pemanggil (tampilan dan pengukuran) cukup memilih kunci `"linear"` atau `"binary"` tanpa mengubah kodenya.
+Kedua algoritma punya kontrak yang sama, yaitu `cari(data, target)` yang mengembalikan `{ indeks, langkah }`, dan didaftarkan di objek `STRATEGI`. Kode pemanggil (tampilan dan pengukuran) cukup memilih kunci `"linear"` atau `"binary"` tanpa mengubah kodenya.
 
 ```javascript
 const STRATEGI = {
-  linear: { nama: "Linear Search (iteratif)", cari: linearSearch },
-  binary: { nama: "Binary Search (rekursif)", cari: binarySearch },
+  linear: {
+    nama: "Linear Search (iteratif)",
+    cari: (data, target) => linearSearch(data, target),
+  },
+  binary: {
+    nama: "Binary Search (rekursif)",
+    cari: (data, target) => binarySearchRekursif(data, target),
+  },
 };
 ```
 
