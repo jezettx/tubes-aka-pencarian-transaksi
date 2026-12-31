@@ -23,11 +23,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 @media (max-width:800px){.grid{grid-template-columns:1fr}}
 .scroll{overflow-x:auto}
+table.fit{width:auto;min-width:60%}
+details{margin-top:8px}
+summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.duo table{margin-top:8px}
+@media (max-width:800px){.duo{grid-template-columns:1fr}}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.charts{grid-template-columns:1fr}}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
 th{background:var(--navy);color:#fff}
 th:first-child,td:first-child{text-align:left}
-canvas{width:100%;height:340px;display:block}
+canvas{width:100%;height:260px;display:block}
 .legend{display:flex;gap:16px;font-size:13px;margin-top:6px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
 pre{background:#1e1e3f;color:#e8e8ff;border-radius:10px;padding:12px;font-family:var(--mono);font-size:13px;overflow-x:auto;margin:8px 0 0}
@@ -61,32 +69,46 @@ pre{background:#1e1e3f;color:#e8e8ff;border-radius:10px;padding:12px;font-family
 
   <section class="box">
     <div class="row">
-      <button id="run" type="button" disabled>Jalankan pengukuran</button>
-      <button id="copy" class="alt" type="button" disabled>Salin tabel (Markdown)</button>
-      <label>Grafik skenario
-        <select id="skn"><option value="worst">Worst</option><option value="average">Average</option><option value="best">Best</option></select>
-      </label>
+      <button id="runLinear" type="button" disabled>Ukur Linear</button>
+      <button id="runBinary" type="button" disabled>Ukur Binary</button>
+      <button id="runSemua" type="button" disabled>Ukur keduanya</button>
+      <button id="copy" class="alt" type="button" disabled>Salin semua tabel</button>
+      <button id="reset" class="alt" type="button">Bersihkan hasil</button>
       <span class="status" id="status" role="status"></span>
     </div>
-    <p class="note">Data uji diambil dengan sampling acak dari dataset asli, lalu diurutkan dengan merge sort buatan sendiri. Yang diukur hanya proses pencarian dengan <code>performance.now()</code>, diulang puluhan ribu kali lalu dirata-rata per pencarian. Best: Linear = data pertama, Binary = data tengah. Average: 100 id acak yang ada. Worst: id yang tidak ada.</p>
+    <p class="note">Data uji diambil dengan sampling acak dari dataset asli, lalu diurutkan dengan merge sort buatan sendiri. Yang diukur hanya proses pencarian dengan <code>performance.now()</code>, diulang puluhan ribu kali lalu dirata-rata per pencarian. Best: Linear = data pertama, Binary = data tengah. Average: 100 id acak yang ada. Worst: id yang tidak ada dan lebih besar dari semua id.</p>
   </section>
 
-  <section class="grid">
-    <div class="box scroll">
-      <table id="tbl">
-        <thead><tr><th>Skenario</th><th>n</th><th>Linear (langkah)</th><th>Linear (µs)</th><th>Binary (langkah)</th><th>Binary (µs)</th></tr></thead>
-        <tbody><tr><td colspan="6" style="text-align:left;color:var(--muted)">Belum ada hasil. Muat dataset, lalu klik Jalankan pengukuran.</td></tr></tbody>
-      </table>
+  <section class="duo">
+    <div class="box scroll"><b>Tabel Linear Search (iteratif)</b>
+      <table id="tblLinear"><thead><tr><th>Skenario</th><th>n</th><th>Langkah</th><th>Waktu (µs)</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="box scroll"><b>Tabel Binary Search (rekursif)</b>
+      <table id="tblBinary"><thead><tr><th>Skenario</th><th>n</th><th>Langkah</th><th>Waktu (µs)</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="box">
+      <b>Grafik skenario Worst</b>
+      <canvas id="cv-worst" aria-label="Grafik running time skenario Worst"></canvas>
+      <div class="legend"><span style="--c:#2b2a8f">Linear (iteratif)</span><span style="--c:#c00000">Binary (rekursif)</span></div>
     </div>
     <div class="box">
-      <canvas id="cv" aria-label="Grafik running time"></canvas>
+      <b>Grafik skenario Average</b>
+      <canvas id="cv-average" aria-label="Grafik running time skenario Average"></canvas>
+      <div class="legend"><span style="--c:#2b2a8f">Linear (iteratif)</span><span style="--c:#c00000">Binary (rekursif)</span></div>
+    </div>
+    <div class="box">
+      <b>Grafik skenario Best</b>
+      <canvas id="cv-best" aria-label="Grafik running time skenario Best"></canvas>
       <div class="legend"><span style="--c:#2b2a8f">Linear (iteratif)</span><span style="--c:#c00000">Binary (rekursif)</span></div>
     </div>
   </section>
 
   <section class="box">
-    <b>Tabel untuk README</b>
-    <pre id="md">Belum ada hasil.</pre>
+    <b>Tabel pengukuran README</b>
+    <div id="mdWadah" class="status" style="margin-top:8px">Belum ada hasil.</div>
   </section>
 </main>
 

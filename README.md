@@ -1,170 +1,248 @@
-# Menghitung Jumlah dan Nilai Maksimum Kuis Mahasiswa dengan Algoritma Iteratif vs Rekursif
+# Pencarian Transaksi Kedai Kopi dengan Linear Search Iteratif vs Binary Search Rekursif
 
 > Tugas Besar Analisis Kompleksitas Algoritma · Kelas SS1SE-08-REG-01 · Gasal 2025/2026
-> Nomor studi kasus (Bank Referensi Tubes): 5
+> Nomor studi kasus (Bank Soal Tugas Besar): **33**
 
 ## 1. Judul
-Menghitung Jumlah dan Nilai Maksimum Kuis Mahasiswa dengan Algoritma Iteratif vs Rekursif
+Pencarian Transaksi Kedai Kopi berdasarkan `transaction_id` dengan Linear Search (iteratif) vs Binary Search (rekursif).
 
 ## 2. Anggota Kelompok
 Kelompok: **King Frydan Kompa Kompa**
 
 | NIM | Nama Lengkap | Kontribusi |
 |---|---|---|
-| 108082500003 | Muhammad Farras Ramadhan | Pembaca CSV, Sampling & Merge Sort |
-| 108082500004 | Haikal Ammar Waluya | Tampilan halaman, tombol cari, tabel dan grafik di file `src/index.html` dan `src/ui.js` |
-| 108082500012 | Frydan Yodha Pratama | Ketua kelompok, repositori, README, kode algoritma |
+| 108082500003 | Muhammad Farras Ramadhan | Pembaca CSV, sampling, dan merge sort buatan sendiri (`src/data.js`) |
+| 108082500004 | Haikal Ammar Waluya | Tampilan halaman, tombol cari, tabel, dan grafik (`src/index.html` dan `src/ui.js`) |
+| 108082500012 | Frydan Yodha Pratama | Ketua kelompok, repositori, README, pengukuran running time (`src/pengukuran.js`), analisis T(n), dan mini ADR |
 | 108082530003 | Fatih Abdurrahman Didar | Algoritma pencarian (`linearSearch`, `binarySearchRekursif`) dan pola Strategy (`STRATEGI`) di `src/algoritma.js` |
 
 ### Catatan Tugas: Fatih (Algoritma Pencarian & Pola Strategy)
 Pada file `src/algoritma.js`, saya mengimplementasikan dua algoritma pencarian transaksi berdasarkan `transaction_id`, yaitu `linearSearch` (iteratif) dan `binarySearchRekursif` (rekursif), yang sama-sama mengembalikan `{ indeks, langkah }`. `linearSearch` memeriksa elemen secara berurutan dari indeks awal hingga akhir tanpa memerlukan data terurut, dengan kompleksitas *best case* O(1) serta *average* dan *worst case* O(n). `binarySearchRekursif` mensyaratkan data sudah terurut menaik dan membagi ruang pencarian menjadi dua memakai indeks `kiri` dan `kanan` tanpa menyalin array, sehingga mencapai kompleksitas *best case* O(1) serta *average* dan *worst case* O(log n). Kedua algoritma dibungkus menggunakan pola *Strategy* melalui objek global `STRATEGI` (`linear` dan `binary`), agar `ui.js` dan `pengukuran.js` dapat memilih atau mengganti algoritma pencarian secara dinamis tanpa mengubah kode pemanggilnya.
 
 ## 3. Deskripsi Studi Kasus
-Program ini menerima sekumpulan nilai kuis dari satu mata kuliah dalam bentuk array, lalu menghitung **total seluruh nilai** dan **nilai tertinggi** yang diperoleh mahasiswa.
+Aplikasi Point-of-Sale (POS) sebuah kedai kopi menyimpan sekitar 149.000 transaksi. Pemilik kedai ingin mencari sebuah transaksi berdasarkan `transaction_id` supaya detail transaksi bisa ditelusuri dengan cepat saat ada komplain pelanggan.
 
-**Dataset:** data simulasi berupa bilangan bulat 0 sampai 100 yang dibangkitkan secara acak, disimpan dalam array satu kolom (nilai kuis).
-- Untuk demo program: 20 nilai kuis.
-- Untuk pengukuran running time: n = 1.000; 5.000; 10.000; 50.000; 100.000; 500.000; 1.000.000.
+**Dataset:** Coffee Shop Sales (Maven Roasters), sumber Kaggle. Berisi 149.116 transaksi dengan `transaction_id` unik (rentang 1 sampai 149.456) yang sudah terurut menaik. Kolom yang dipakai:
+- `transaction_id`: kunci pencarian (bilangan bulat)
+- `transaction_date`: tanggal transaksi
+- `store_location`: lokasi toko
 
 **Fitur aplikasi:**
-- Membangkitkan data nilai kuis sebanyak n.
-- Menghitung total nilai dan nilai maksimum dengan versi iteratif dan rekursif.
-- Mengukur running time kedua versi untuk berbagai n, lalu menampilkan tabel dan grafik.
+- Memuat file CSV dataset (pemisah kolom `|` terbaca otomatis).
+- Mencari transaksi berdasarkan `transaction_id`, dengan pilihan algoritma (Linear Search atau Binary Search) lewat dropdown.
+- Menampilkan detail transaksi dan jumlah perbandingan yang dilakukan.
+- Mengukur running time Linear Search, Binary Search, atau keduanya untuk 6 ukuran data (n = 100 sampai 1.000) pada skenario best, average, dan worst, lalu menampilkan tabel dan grafik per skenario.
 
 ## 4. Deskripsi Dua Algoritma
 
-### 4.1 Versi Iteratif
-Membaca array dari indeks pertama sampai terakhir dengan perulangan `for`.
+### 4.1 Versi Iteratif: Linear Search
+Memeriksa `transaction_id` dari indeks pertama sampai terakhir dengan perulangan `for` dan berhenti begitu data ditemukan. Tidak memerlukan data terurut.
 
 ```javascript
-function jumlahIteratif(data) {
-  let total = 0;
-  for (let i = 0; i < data.length; i++) {
-    total += data[i];
+function linearSearch(ids, target) {
+  let langkah = 0;
+  for (let i = 0; i < ids.length; i++) {
+    langkah++;                                   // 1 perbandingan
+    if (ids[i] === target) return { indeks: i, langkah };
   }
-  return total;
-}
-
-function maksIteratif(data) {
-  let maks = data[0];
-  for (let i = 1; i < data.length; i++) {
-    if (data[i] > maks) {
-      maks = data[i];
-    }
-  }
-  return maks;
+  return { indeks: -1, langkah };
 }
 ```
 
-### 4.2 Versi Rekursif
-Array dibagi dua bagian (kiri dan kanan) memakai **indeks**, bukan memotong array, supaya tidak ada salinan array. Kedalaman rekursi hanya sekitar log n sehingga aman untuk n besar.
+### 4.2 Versi Rekursif: Binary Search
+Data harus terurut menaik. Pada setiap langkah, elemen tengah dibandingkan dengan target, lalu separuh data yang tidak mungkin berisi target dibuang. Pembagian memakai indeks `kiri` dan `kanan`, tanpa menyalin array.
 
-- **Base case:** bagian hanya berisi satu elemen (`kiri === kanan`), kembalikan elemen itu.
-- **Recursive case:** hitung bagian kiri dan bagian kanan, lalu gabungkan (jumlahkan, atau ambil yang lebih besar).
+- **Base case 1:** `kiri > kanan`, data tidak ada (kembalikan -1).
+- **Base case 2:** elemen tengah sama dengan target, data ketemu (kembalikan indeks).
+- **Recursive case:** target lebih kecil dari elemen tengah, cari di separuh kiri; jika lebih besar, cari di separuh kanan.
 
 ```javascript
-function jumlahRekursif(data, kiri = 0, kanan = data.length - 1) {
-  if (kiri > kanan) return 0;
-  if (kiri === kanan) return data[kiri];
+function binarySearchRekursif(ids, target, kiri, kanan, hitung) {
+  if (kiri > kanan) return -1;                   // base case: tidak ada
   const tengah = Math.floor((kiri + kanan) / 2);
-  return jumlahRekursif(data, kiri, tengah) + jumlahRekursif(data, tengah + 1, kanan);
-}
-
-function maksRekursif(data, kiri = 0, kanan = data.length - 1) {
-  if (kiri === kanan) return data[kiri];
-  const tengah = Math.floor((kiri + kanan) / 2);
-  const mKiri = maksRekursif(data, kiri, tengah);
-  const mKanan = maksRekursif(data, tengah + 1, kanan);
-  return mKiri > mKanan ? mKiri : mKanan;
+  hitung.langkah++;                              // 1 perbandingan
+  if (ids[tengah] === target) return tengah;     // base case: ketemu
+  if (target < ids[tengah]) return binarySearchRekursif(ids, target, kiri, tengah - 1, hitung);
+  return binarySearchRekursif(ids, target, tengah + 1, kanan, hitung);
 }
 ```
 
-### 4.3 Alasan Pemilihan
-Menjumlahkan dan mencari nilai maksimum adalah masalah dasar yang harus melihat seluruh elemen, sehingga cocok untuk membandingkan dua pendekatan dengan kelas kompleksitas yang sama (O(n)). Dengan begitu, perbedaan yang terlihat di grafik berasal dari cara kerjanya (perulangan vs pemanggilan fungsi), bukan dari kelas yang berbeda. Pada maksimum, ada pernyataan `if` yang membuat best case dan worst case dapat dianalisis.
+### 4.3 Pola Strategy
+Kedua algoritma punya kontrak yang sama, yaitu `cari(ids, target)` yang mengembalikan `{ indeks, langkah }`, dan didaftarkan di objek `STRATEGI`. Kode pemanggil (tampilan dan pengukuran) cukup memilih kunci `"linear"` atau `"binary"` tanpa mengubah kodenya.
+
+```javascript
+const STRATEGI = {
+  linear: { nama: "Linear Search (iteratif)", cari: linearSearch },
+  binary: { nama: "Binary Search (rekursif)", cari: binarySearch },
+};
+```
+
+### 4.4 Alasan Pemilihan
+Pencarian berdasarkan `transaction_id` adalah kebutuhan nyata pada POS. Dua algoritma ini mewakili dua ujung: Linear Search sederhana dan tidak butuh data terurut, tetapi waktunya naik lurus mengikuti jumlah transaksi (O(n)); Binary Search jauh lebih cepat (O(log n)) tetapi butuh data terurut dan kode rekursif yang lebih rapi. Perbandingan keduanya memperlihatkan perbedaan kelas kompleksitas yang jelas pada grafik, dan memunculkan pertanyaan teknis yang nyata: apakah biaya mengurutkan data di depan sepadan dengan kecepatan pencarian (dibahas di mini ADR, bagian 9.1).
 
 ## 5. Cara Menjalankan Aplikasi
 ```bash
-git clone https://github.com/jezettx/tubes-aka-jumlah-maksimum-array.git
-cd tubes-aka-jumlah-maksimum-array/src
+git clone https://github.com/jezettx/tubes-aka-pencarian-transaksi.git
+cd tubes-aka-pencarian-transaksi/src
 # buka index.html di browser (atau pakai ekstensi Live Server di VS Code)
 ```
-Tidak perlu instalasi tambahan, cukup browser. Untuk mengukur topik tertentu, ubah `MODE` di `src/algoritma.js` menjadi `"jumlah"` atau `"maksimum"`, simpan, lalu klik **Jalankan pengukuran**.
+1. Unduh dataset Coffee Shop Sales (Maven Roasters) dari Kaggle dalam format CSV.
+2. Buka `src/index.html`, klik **Pilih File**, lalu pilih file CSV. Tulisan "Dataset dimuat" menandakan data siap.
+3. Untuk mencari transaksi: pilih algoritma, isi `transaction_id`, klik **Cari**.
+4. Untuk mengukur: klik **Ukur Linear**, **Ukur Binary**, atau **Ukur keduanya**. Tabel dan tiga grafik skenario (Worst, Average, Best) muncul otomatis.
+5. Klik **Salin semua tabel** untuk menyalin hasil dalam format Markdown, lalu tempel di README. **Bersihkan hasil** mengosongkan semuanya.
+
+Tidak perlu instalasi tambahan, cukup browser. File dataset tidak disimpan di repositori.
 
 ## 6. Screenshot Aplikasi
-Tampilan aplikasi (mode jumlah):
 
-![Tampilan aplikasi mode jumlah](screenshots/grafik-jumlah.png)
+**Tampilan utama** setelah dataset dimuat dan pengukuran dijalankan:
+
+![Tampilan utama](screenshots/tampilan-utama.png)
+
+**Hasil pencarian** `transaction_id` 100000 dengan Linear Search. ID itu berada di indeks ke-99.747 (karena ada nomor id yang loncat), sehingga Linear Search melakukan 99.747 perbandingan:
+
+![Hasil pencarian transaksi](screenshots/hasil-pencarian.png)
 
 ## 7. Grafik Perbandingan Running Time
 
-### 7.1 Jumlah
-![Grafik running time jumlah](screenshots/grafik-jumlah.png)
+**Cara mengukur:**
+- Waktu diukur dengan `performance.now()` hanya pada proses pencarian, bukan pada proses memuat data, mengurutkan, atau menampilkan tabel dan grafik.
+- Satu pencarian terlalu cepat untuk diukur sendiri, jadi setiap putaran mengulang pencarian sebanyak 50.000 kali lalu dibagi. Sebelum mengukur, kedua algoritma dipanaskan dan satu putaran pertama tidak dihitung, supaya urutan pengukuran tidak memengaruhi hasil. Setelah itu dilakukan 5 putaran dan diambil yang tercepat. Hasilnya adalah waktu rata-rata **per pencarian dalam mikrodetik (µs)**.
+- Data uji diambil dengan sampling acak dari dataset asli, lalu diurutkan dengan merge sort buatan sendiri (tanpa `Array.sort`). Linear dan Binary memakai sampel yang sama, walaupun diukur terpisah.
+- Ukuran data: n = 100, 200, 400, 600, 800, 1.000.
 
-| n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |
-|---|---|---|
-| 1000 | 0.0400 | 0.0600 |
-| 5000 | 0.0200 | 0.0600 |
-| 10000 | 0.0000 | 0.1200 |
-| 50000 | 0.0200 | 0.4600 |
-| 100000 | 0.0400 | 0.9800 |
-| 500000 | 0.2000 | 4.8800 |
-| 1000000 | 0.5400 | 9.7800 |
+**Skenario:**
 
-### 7.2 Maksimum
-![Grafik running time maksimum](screenshots/grafik-maksimum.png)
+| Skenario | Linear Search | Binary Search | Alasan |
+|---|---|---|---|
+| Worst | id yang tidak ada dan lebih besar dari semua id | sama | algoritma harus menghabiskan seluruh langkah |
+| Average | 100 id acak yang ada di data | sama | mewakili pencarian sehari-hari |
+| Best | data pertama | data di tengah | langsung ketemu pada perbandingan pertama |
 
-| n (ukuran masukan) | Iteratif (ms) | Rekursif (ms) |
-|---|---|---|
-| 1000 | 0.0200 | 0.0400 |
-| 5000 | 0.0000 | 0.0800 |
-| 10000 | 0.0000 | 0.1200 |
-| 50000 | 0.0000 | 0.4800 |
-| 100000 | 0.0400 | 1.1000 |
-| 500000 | 0.1800 | 4.8200 |
-| 1000000 | 0.3800 | 9.5800 |
+### 7.1 Skenario Worst
 
-**Cara mengukur:** waktu diukur dengan `performance.now()`. Setiap n diukur 5 kali lalu diambil rata-ratanya. Yang diukur hanya proses algoritma, bukan proses menampilkan tabel atau grafik. Data dibuat sekali untuk setiap n dan dipakai sama oleh kedua versi. Nilai 0.0000 ms pada n kecil muncul karena waktunya lebih kecil dari ketelitian pengukur, jadi pembacaan difokuskan pada n besar.
+![Grafik worst case](screenshots/grafik-worst.png)
+
+| n    | Linear (langkah) | Linear (µs) | Binary (langkah) | Binary (µs) |
+|------|------------------|-------------|------------------|-------------|
+| 100  | 100.0            | 0.0720      | 7.0              | 0.0480      |
+| 200  | 200.0            | 0.1360      | 8.0              | 0.0580      |
+| 400  | 400.0            | 0.2640      | 9.0              | 0.0620      |
+| 600  | 600.0            | 0.3800      | 10.0             | 0.0700      |
+| 800  | 800.0            | 0.5080      | 10.0             | 0.0720      |
+| 1000 | 1000.0           | 0.6180      | 10.0             | 0.0700      |
+
+### 7.2 Skenario Average
+
+![Grafik average case](screenshots/grafik-average.png)
+
+| n    | Linear (langkah) | Linear (µs) | Binary (langkah) | Binary (µs) |
+|------|------------------|-------------|------------------|-------------|
+| 100  | 49.6             | 0.0400      | 6.0              | 0.0360      |
+| 200  | 97.8             | 0.0720      | 6.9              | 0.0420      |
+| 400  | 204.4            | 0.1360      | 7.8              | 0.0500      |
+| 600  | 284.9            | 0.1820      | 8.2              | 0.0540      |
+| 800  | 400.6            | 0.2560      | 8.8              | 0.0560      |
+| 1000 | 532.2            | 0.3340      | 8.9              | 0.0560      |
+
+Langkah Linear mendekati n/2 (sedikit meleset karena sampel acak), sedangkan langkah Binary mendekati log₂ n − 1.
+
+### 7.3 Skenario Best
+
+![Grafik best case](screenshots/grafik-best.png)
+
+| n    | Linear (langkah) | Linear (µs) | Binary (langkah) | Binary (µs) |
+|------|------------------|-------------|------------------|-------------|
+| 100  | 1.0              | 0.0060      | 1.0              | 0.0080      |
+| 200  | 1.0              | 0.0060      | 1.0              | 0.0080      |
+| 400  | 1.0              | 0.0060      | 1.0              | 0.0080      |
+| 600  | 1.0              | 0.0060      | 1.0              | 0.0080      |
+| 800  | 1.0              | 0.0060      | 1.0              | 0.0120      |
+| 1000 | 1.0              | 0.0060      | 1.0              | 0.0080      |
+
+Kedua algoritma hanya butuh 1 perbandingan. Waktunya sekitar 0,006 sampai 0,008 µs (6 sampai 8 nanodetik) per pencarian, sudah mendekati batas ketelitian pengukur.
 
 ## 8. Tabel Kelas Kompleksitas
 
-| Masalah | Versi | Relasi / Hitungan | Best case | Worst case | Average case | Kelas |
-|---|---|---|---|---|---|---|
-| Jumlah | Iteratif | T(n) = c1 + c2(n+1) + c3·n | sama dengan worst | (c2+c3)n + (c1+c2) | sama dengan worst | O(n) |
-| Jumlah | Rekursif | T(n) = 2T(n/2) + c, T(1) = c0 | sama dengan worst | linear | sama dengan worst | O(n) |
-| Maksimum | Iteratif | T(n) = c1 + c2·n + c3(n-1) + c4·k | data menurun (k = 0) | data menaik (k = n-1) | (isi) | O(n) |
-| Maksimum | Rekursif | T(n) = 2T(n/2) + c, T(1) = c0 | sama dengan worst | linear | sama dengan worst | O(n) |
+| Algoritma | Relasi / Hitungan | Best case | Worst case | Average case | Kelas |
+|---|---|---|---|---|---|
+| Linear Search (iteratif) | T(n) = c1 + c2(k+1) + c3·k, k = jumlah langkah | O(1) (k = 1) | O(n) (k = n) | O(n) (k ≈ (n+1)/2) | O(n) |
+| Binary Search (rekursif) | T(n) = T(n/2) + c, T(1) = c0 | O(1) (ketemu di tengah) | O(log n) | O(log n) | O(log n) |
 
-Keterangan: k adalah berapa kali baris `maks = data[i]` dijalankan.
+**Linear Search (iteratif).** Inisialisasi `langkah = 0` dilakukan sekali (c1). Pengecekan kondisi `for` dilakukan k + 1 kali (c2) dan perbandingan `ids[i] === target` dilakukan k kali (c3), dengan k adalah jumlah elemen yang diperiksa.
+- Best case: target di indeks pertama, k = 1, T(n) = c1 + 2·c2 + c3 = konstanta, jadi O(1).
+- Worst case: target tidak ada, k = n, T(n) = c1 + c2(n+1) + c3·n = (c2 + c3)n + (c1 + c2), jadi O(n).
+- Average case: jika target ada dan setiap posisi sama mungkin, rata-rata (n+1)/2 perbandingan, T(n) = O(n).
 
-**Jumlah iteratif.** Inisialisasi `total = 0` dilakukan sekali (c1). Pengecekan kondisi `for` dilakukan n + 1 kali (c2), termasuk pengecekan terakhir saat loop berhenti. Penjumlahan dilakukan n kali (c3).
-T(n) = c1 + c2(n+1) + c3·n = (c2 + c3)n + (c1 + c2), maka T(n) = O(n). Tidak ada perbedaan best dan worst case karena setiap iterasi selalu melakukan hal yang sama.
+**Binary Search (rekursif), metode substitusi.** Setiap pemanggilan melakukan satu perbandingan (biaya tetap c), lalu memanggil dirinya sendiri pada separuh data:
 
-**Maksimum iteratif.** Baris `maks = data[i]` hanya jalan kalau ada elemen yang lebih besar dari maksimum sementara.
-- Best case: data **menurun**, elemen pertama sudah yang terbesar, baris itu tidak pernah dijalankan (k = 0).
-- Worst case: data **menaik**, setiap elemen lebih besar dari sebelumnya, baris itu dijalankan n-1 kali.
-Perbandingan `data[i] > maks` tetap dilakukan n-1 kali di semua kasus, jadi keduanya O(n).
-
-**Jumlah dan maksimum rekursif (metode substitusi).** Array dibagi dua, lalu hasil kedua bagian digabung dengan biaya tetap c:
-T(n) = 2T(n/2) + c
-= 4T(n/4) + 2c + c
-= 8T(n/8) + 4c + 2c + c
+T(n) = T(n/2) + c
+= T(n/4) + c + c = T(n/4) + 2c
+= T(n/8) + 3c
 = ...
-= 2^k · T(n/2^k) + (2^k - 1)c
+= T(n/2^k) + k·c
 
-Berhenti saat n/2^k = 1, yaitu k = log2 n, sehingga 2^k = n:
-T(n) = n·T(1) + (n - 1)c = n·c0 + (n - 1)c, maka T(n) = O(n).
+Berhenti saat n/2^k = 1, yaitu k = log2 n:
 
-Pada versi rekursif, jumlah perbandingan atau penjumlahan tidak bergantung pada urutan data, jadi best, worst, dan average case sama.
+T(n) = T(1) + c·log2 n = c0 + c·log2 n, maka T(n) = O(log n).
+
+Best case terjadi bila target tepat di tengah pada perbandingan pertama, sehingga O(1). Pada worst case, jumlah perbandingan paling banyak ⌊log2 n⌋ + 1.
+
+**Prediksi teori untuk dibandingkan dengan hasil ukur (skenario worst):**
+
+| n | Linear (n perbandingan) | Binary (⌊log2 n⌋ + 1 perbandingan) |
+|---|---|---|
+| 100 | 100 | 7 |
+| 200 | 200 | 8 |
+| 400 | 400 | 9 |
+| 600 | 600 | 10 |
+| 800 | 800 | 10 |
+| 1000 | 1000 | 10 |
 
 ## 9. Analisis Perbandingan
 
-**Sesuai teori?** Untuk jumlah, grafik kedua versi berbentuk garis lurus naik. Saat n naik 10 kali lipat (100.000 ke 1.000.000), waktu iteratif naik dari 0,04 ms ke 0,54 ms dan rekursif dari 0,98 ms ke 9,78 ms, yaitu sekitar 10 kali lipat. Ini sesuai hitungan T(n) = O(n) untuk kedua versi. (Analisis maksimum: Untuk maksimum, hasilnya serupa: kedua versi berbentuk garis lurus naik. Saat n naik dari 500.000 ke 1.000.000 (2 kali lipat), waktu rekursif naik dari 4,82 ms ke 9,58 ms (sekitar 2 kali lipat), sesuai O(n). Versi iteratif juga naik sekitar 2 kali lipat (0,18 ms ke 0,38 ms), tetapi angkanya sangat kecil sehingga pembacaannya kurang stabil. Versi iteratif tetap jauh lebih cepat karena versi rekursif membuat sekitar 2n pemanggilan fungsi.)
+**Jumlah langkah sesuai teori.** Pada skenario worst, langkah Linear sama dengan n (100, 200, ..., 1000) dan langkah Binary 7, 8, 9, 10, 10, 10, persis sama dengan tabel prediksi di bagian 8. Pada skenario average, langkah Linear mendekati n/2 (49,6 dari 50 untuk n = 100; 532,2 dari 500 untuk n = 1000) dan langkah Binary mendekati log₂ n − 1 (8,9 dari 8,97 untuk n = 1000).
 
-**Mana yang lebih cepat?** Versi iteratif lebih cepat, sekitar 18 kali pada n = 1.000.000, walaupun kelasnya sama. Penyebabnya adalah overhead pemanggilan fungsi: versi rekursif melakukan sekitar 2n pemanggilan fungsi, dan tiap pemanggilan menyimpan data di call stack, sedangkan versi iteratif hanya mengulang di dalam satu fungsi.
+**Bentuk grafik sesuai kelas kompleksitas.** Waktu Linear naik lurus: saat n dua kali lipat dari 200 ke 400 ke 800, waktunya naik 0,1360 → 0,2640 → 0,5080 µs, kira-kira 1,9 kali tiap kali. Ini sesuai O(n). Waktu Binary hampir datar: dari n = 100 ke n = 1000 (10 kali lipat), waktunya hanya naik dari 0,0480 ke 0,0700 µs (sekitar 1,5 kali), sejalan dengan langkahnya yang naik dari 7 ke 10 (sekitar 1,4 kali). Ini sesuai O(log n).
 
-**Kapan memakai yang mana?** Untuk masalah sederhana seperti ini, versi iteratif lebih tepat karena lebih cepat dan hemat memori. Versi rekursif bagi dua tetap berguna sebagai latihan dan aman dari stack overflow karena kedalamannya hanya sekitar log n. Versi rekursif satu per satu (`hitung(A, i)`) akan gagal pada n besar karena kedalaman rekursinya n.
+**Mana yang lebih cepat dan kenapa.** Pada worst case n = 1.000, Binary (0,0700 µs) sekitar 8,8 kali lebih cepat dari Linear (0,6180 µs). Selisih langkahnya jauh lebih besar (1.000 banding 10, yaitu 100 kali), tetapi selisih waktunya lebih kecil karena tiap langkah Binary lebih mahal: ada pemanggilan fungsi rekursif dan perhitungan titik tengah. Karena itu pada n = 100 keunggulannya baru sekitar 1,5 kali (0,0720 banding 0,0480 µs), dan selisihnya makin lebar saat n makin besar.
+
+**Average case.** Pada n = 1.000, waktu Linear 0,3340 µs, sekitar 54% dari worst case (0,6180 µs), sesuai perkiraan setengah dari data diperiksa ((n+1)/2). Binary 0,0560 µs, sekitar 6 kali lebih cepat dari Linear.
+
+**Best case.** Kedua algoritma O(1): waktunya tetap (sekitar 0,0060 µs untuk Linear dan 0,0080 µs untuk Binary) dan tidak naik mengikuti n. Binary sedikit lebih lambat karena overhead rekursi. Nilai 0,0120 µs pada n = 800 adalah gangguan pengukuran. Selisih sekecil ini sudah mendekati ketelitian pengukur, sehingga tidak perlu dianggap bermakna.
+
+**Keterbatasan pengukuran.** Angka mutlak bergantung pada komputer dan browser, dan sedikit berubah di tiap pengukuran. Yang bermakna adalah pola dan perbandingannya. Data uji adalah sampel n ≤ 1.000, bukan seluruh 149.116 transaksi.
+
+**Kesimpulan.** Hasil percobaan sesuai teori: Linear Search O(n) dan Binary Search O(log n), dengan keunggulan Binary yang makin jelas pada data yang lebih besar.
+
+### 9.1 Mini ADR: Linear Search atau Binary Search?
+
+**Status:** Diusulkan.
+
+**Konteks:** Aplikasi POS menyimpan sekitar 149.000 transaksi dan perlu mencari transaksi berdasarkan `transaction_id`. Binary Search hanya benar jika data terurut, sehingga biaya mengurutkan data di depan harus dipertimbangkan.
+
+**Pilihan:**
+1. Linear Search: tanpa persiapan, tetapi tiap pencarian O(n).
+2. Binary Search: data diurutkan sekali di awal (merge sort O(n log n)), lalu tiap pencarian O(log n).
+
+**Pertimbangan biaya total untuk k kali pencarian:**
+- Linear: kira-kira k · n / 2 perbandingan.
+- Binary: n · log2 n (mengurutkan sekali) + k · log2 n.
+- Binary mulai lebih murah ketika k lebih dari sekitar 2 · log2 n. Untuk n ≈ 149.000, log2 n ≈ 17, sehingga titik impasnya sekitar 35 pencarian. Ini perkiraan teori, bukan hasil ukur.
+- Pada dataset ini, `transaction_id` sudah terurut menaik dari sumbernya (149.116 id unik), sehingga biaya mengurutkan praktis nol dan Binary unggul sejak pencarian pertama. Contoh pada fitur cari: id 100000 butuh 99.747 perbandingan dengan Linear Search, sedangkan Binary Search hanya sekitar 17.
+
+**Keputusan:**
+- Pakai **Linear Search** jika data kecil, tidak terurut, dan hanya dicari satu atau beberapa kali.
+- Pakai **Binary Search** jika pencarian dilakukan berulang (pelayanan komplain setiap hari) atau data sudah terurut.
+- Untuk aplikasi POS kedai kopi ini, rekomendasi: **Binary Search**.
+
+**Konsekuensi:**
+- Data baru yang masuk harus dijaga tetap terurut (misalnya id selalu bertambah), jika tidak Binary Search memberi hasil salah.
+- Aplikasi tetap mengurutkan dengan merge sort buatan sendiri saat data dimuat sebagai pengaman jika data masukan tidak terurut.
+- Kode rekursif sedikit lebih rumit dibanding perulangan, tetapi kedalamannya hanya sekitar log n, sehingga aman dari stack overflow.
 
 ## 10. Referensi
 1. Levitin, A. *Introduction to the Design and Analysis of Algorithms*, 3rd ed.
 2. Neapolitan, R. *Foundations of Algorithms*, 5th ed.
-3. Dataset: data simulasi nilai kuis, dibangkitkan secara acak dengan `Math.random()`.
+3. Dataset: Coffee Shop Sales (Maven Roasters), Kaggle: https://www.kaggle.com/datasets/agungpambudi/trends-product-coffee-shop-sales-revenue-dataset

@@ -18,33 +18,44 @@ function urutkanById(data) {
 }
 
 // ---------- Dataset asli: baca CSV ----------
-function bagi(baris) {                           // pisah kolom, aman untuk teks dalam tanda kutip
+function bagi(baris, pemisah) {                  // pisah kolom, aman untuk teks dalam tanda kutip
   const hasil = []; let sel = "", kutip = false;
   for (const c of baris) {
     if (c === '"') kutip = !kutip;
-    else if (c === "," && !kutip) { hasil.push(sel); sel = ""; }
+    else if (c === pemisah && !kutip) { hasil.push(sel); sel = ""; }
     else sel += c;
   }
   hasil.push(sel);
   return hasil;
 }
+
+function tebakPemisah(barisJudul) {              // pilih pemisah yang paling banyak muncul di baris judul
+  let terbaik = ",", maks = 0;
+  for (const p of [",", ";", "|", "\t"]) {
+    let jumlah = 0;
+    for (const c of barisJudul) if (c === p) jumlah++;
+    if (jumlah > maks) { maks = jumlah; terbaik = p; }
+  }
+  return terbaik;
+}
+
 function parseCSV(teks) {
-  const baris = teks.split(/\r?\n/);
-  const kolom = bagi(baris[0]).map(k => k.trim().toLowerCase());
+  const baris = teks.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const pemisah = tebakPemisah(baris[0]);
+  const kolom = bagi(baris[0], pemisah).map(k => k.trim().toLowerCase());
   const posisi = nama => { for (let i = 0; i < kolom.length; i++) if (kolom[i] === nama) return i; return -1; };
   const iId = posisi("transaction_id"), iTgl = posisi("transaction_date"), iLok = posisi("store_location");
-  if (iId < 0) throw new Error("kolom transaction_id tidak ada di file ini");
+  if (iId < 0) throw new Error("kolom transaction_id tidak ada. Kolom yang terbaca: " + kolom.join(", "));
   const data = [];
   for (let r = 1; r < baris.length; r++) {
     if (!baris[r].trim()) continue;
-    const s = bagi(baris[r]), id = Number(s[iId]);
+    const s = bagi(baris[r], pemisah), id = Number(s[iId]);
     if (Number.isNaN(id)) continue;
     data.push({ id, tanggal: iTgl >= 0 ? s[iTgl] : "-", lokasi: iLok >= 0 ? s[iLok] : "-" });
   }
   return data;
 }
 
-// ---------- Sampling n data dari dataset asli, lalu diurutkan ----------
 function ambilSampel(semua, n) {
   const salinan = semua.slice(), m = Math.min(n, salinan.length);
   for (let i = 0; i < m; i++) {                  // acak sebagian (Fisher-Yates)
