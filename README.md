@@ -11,7 +11,7 @@ Kelompok: **King Frydan Kompa Kompa**
 
 | NIM | Nama Lengkap | Kontribusi |
 |---|---|---|
-| 108082500003 | Muhammad Farras Ramadhan | Pembaca CSV, sampling, dan merge sort buatan sendiri (`src/data.js`) |
+| 108082500003 | Muhammad Farras Ramadhan | Pembaca CSV, sampling, dan merge sort  (`src/data.js`) |
 | 108082500004 | Haikal Ammar Waluya | Tampilan halaman, tombol cari, tabel, dan grafik (`src/index.html` dan `src/ui.js`) |
 | 108082500012 | Frydan Yodha Pratama | Ketua kelompok, repositori, README, pengukuran running time (`src/pengukuran.js`), analisis T(n), dan mini ADR |
 | 108082530003 | Fatih Abdurrahman Didar | Algoritma pencarian (`linearSearch`, `binarySearchRekursif`) dan pola Strategy (`STRATEGI`) di `src/algoritma.js` |
