@@ -186,7 +186,7 @@ Kedua algoritma hanya butuh 1 perbandingan. Waktunya sekitar 0,006 sampai 0,008 
 | Linear Search (iteratif) | T(n) = c1 + c2(k+1) + c3·k, k = jumlah langkah | O(1) (k = 1) | O(n) (k = n) | O(n) (k ≈ (n+1)/2) | O(n) |
 | Binary Search (rekursif) | T(n) = T(n/2) + c, T(1) = c0 | O(1) (ketemu di tengah) | O(log n) | O(log n) | O(log n) |
 
-**Linear Search (iteratif).** Inisialisasi `langkah = 0` dilakukan sekali (c1). Pengecekan kondisi `for` dilakukan k + 1 kali (c2) dan perbandingan `ids[i] === target` dilakukan k kali (c3), dengan k adalah jumlah elemen yang diperiksa.
+**Linear Search (iteratif).** Inisialisasi `langkah = 0` dilakukan sekali (c1). Pengecekan kondisi `for` dilakukan k + 1 kali (c2) dan perbandingan `data[i] === target` dilakukan k kali (c3), dengan k adalah jumlah elemen yang diperiksa.
 - Best case: target di indeks pertama, k = 1, T(n) = c1 + 2·c2 + c3 = konstanta, jadi O(1).
 - Worst case: target tidak ada, k = n, T(n) = c1 + c2(n+1) + c3·n = (c2 + c3)n + (c1 + c2), jadi O(n).
 - Average case: jika target ada dan setiap posisi sama mungkin, rata-rata (n+1)/2 perbandingan, T(n) = O(n).
